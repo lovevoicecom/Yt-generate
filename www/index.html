@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070b">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<title>Yt Generate</title>
+<style>
+:root{--bg:#07070b;--panel:#101018;--panel2:#171722;--line:#272737;--text:#f4f3f8;--muted:#9b9ab0;--red:#ff2e4d;--violet:#8b5cf6;--gold:#f5c451;--green:#34d399;--grad:linear-gradient(135deg,#ff2e4d,#8b5cf6)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--text);background:radial-gradient(120% 40% at 50% -5%,#1d1230 0%,var(--bg) 70%) fixed;min-height:100vh;font-size:15px;line-height:1.5}
+.app{max-width:520px;margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 0 12px;background:rgba(7,7,11,.92);backdrop-filter:blur(12px)}
+.logo{width:38px;height:38px;flex:none}
+h1{font-size:19px;letter-spacing:.2px;line-height:1.1}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:11px;color:var(--muted)}
+.spacer{flex:1}
+h2{font-size:16px;margin-bottom:10px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,textarea,select{width:100%;background:#0b0b12;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;outline:none}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--violet)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 14px;min-height:42px}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default}
+.primary{width:100%;border:0;background:var(--grad);font-weight:700;font-size:16px;margin-top:14px;box-shadow:0 10px 28px -10px #a23cc0}
+.small{font-size:12px;padding:6px 12px;min-height:34px}
+.danger{color:#ff7b8d;border-color:#5a2430}
+.icon{width:42px;padding:0;font-size:18px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>.grow{flex:1;min-width:0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.check{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text);margin-top:12px}
+.check input{width:20px;height:20px;accent-color:var(--violet)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.muted{color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#0b0b12;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;overflow-wrap:anywhere}
+.title-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.title-item:first-of-type{border-top:0}
+.score{flex:none;min-width:38px;text-align:center;border-radius:9px;padding:2px 6px;font-weight:700;font-size:13px;background:#0b0b12;border:1px solid var(--line)}
+.good{color:var(--green)}.mid{color:var(--gold)}.low{color:#ff7b8d}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#0b0b12;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
+.stat b{display:block;font-size:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.banner{border:1px solid #5b4718;background:#211a09;color:#ffdc8a;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.banner.err{border-color:#64222f;background:#220b11;color:#ffa4b1}
+.banner.info{border-color:#33295c;background:#130f24;color:#cabdff}
+.steps{list-style:none}
+.steps li{display:flex;gap:10px;align-items:center;padding:5px 0;color:var(--muted);font-size:13px}
+.dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--line);flex:none}
+li.active{color:var(--text)}li.active .dot{border-color:var(--violet);animation:pulse .9s infinite alternate}
+li.done .dot{background:var(--green);border-color:var(--green)}
+li.failed .dot{background:var(--red);border-color:var(--red)}
+@keyframes pulse{to{background:var(--violet);box-shadow:0 0 0 5px rgba(139,92,246,.2)}}
+.video{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.video img{width:104px;height:59px;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.video div{min-width:0;font-size:13px;overflow-wrap:anywhere}
+.transcript{max-height:52vh;overflow:auto;background:#0b0b12;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(12,12,19,.96);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav div{display:flex;max-width:520px;margin:0 auto}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;padding:6px 0;min-height:48px}
+nav button i{display:block;font-style:normal;font-size:19px;line-height:1.3}
+nav button.on{color:var(--text);background:var(--panel2)}
+.tab,[hidden]{display:none!important}
+.tab.on{display:block!important}
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#111;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e4d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+      <rect x="2" y="2" width="44" height="44" rx="13" fill="#101018" stroke="url(#lg)" stroke-width="2.5"/>
+      <path d="M18 15.5 34 24 18 32.5Z" fill="url(#lg)"/>
+      <path d="M36 7l1.6 3.9L41.5 12.5l-3.9 1.6L36 18l-1.6-3.9-3.9-1.6 3.9-1.6Z" fill="#f5c451"/>
+    </svg>
+    <div>
+      <h1>Yt <span>Generate</span></h1>
+      <div class="sub" id="activeLabel">Creator studio</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon" id="openSettings" type="button" aria-label="Settings">⚙</button>
+  </header>
+
+  <div class="banner info" id="setupBanner" hidden>Add your Worker URL in ⚙ Settings to start.</div>
+
+  <!-- CREATE -->
+  <section class="tab on" id="tab-create">
+    <div class="card">
+      <label for="genChannel">Channel</label>
+      <select id="genChannel"></select>
+      <label for="genIdea">Topic or idea</label>
+      <textarea id="genIdea" maxlength="1500" placeholder="e.g. Krishna aur Sudama ki dosti"></textarea>
+      <label for="genVideo">Video link (optional)</label>
+      <input id="genVideo" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…">
+      <label for="genLang">Language</label>
+      <select id="genLang"><option>Hindi</option><option selected>Hinglish</option><option>English</option></select>
+      <div id="contextBox" hidden>
+        <div class="between" style="margin:12px 0 0"><span class="muted" id="contextInfo"></span><button class="small" id="clearContext" type="button">Remove</button></div>
+      </div>
+      <button class="primary" id="genBtn" type="button">✦ Generate</button>
+    </div>
+    <div class="card" id="genProgress" hidden><ul class="steps" id="genSteps"></ul></div>
+    <div id="genError"></div>
+    <div id="genResult"></div>
+  </section>
+
+  <!-- TRANSCRIPT -->
+  <section class="tab" id="tab-transcript">
+    <div class="card">
+      <h2>Video transcript</h2>
+      <label for="trVideo">YouTube URL or video ID</label>
+      <input id="trVideo" inputmode="url" autocomplete="off" placeholder="https://youtube.com/watch?v=…">
+      <label for="trLang">Preferred caption language</label>
+      <select id="trLang"><option value="">Auto (Hindi, then English)</option><option value="hi">Hindi</option><option value="en">English</option></select>
+      <label class="check"><input type="checkbox" id="trAi" checked> Use Gemini to transcribe if captions are blocked</label>
+      <button class="primary" id="trBtn" type="button">Extract transcript</button>
+    </div>
+    <div id="trStatus"></div>
+    <div class="card" id="trCard" hidden>
+      <div class="between"><h3>Transcript</h3><span class="muted" id="trMeta"></span></div>
+      <label class="check" style="margin:0 0 10px"><input type="checkbox" id="trStamps" checked> Show timestamps</label>
+      <div class="transcript text" id="trText"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="trCopy" type="button" class="grow">Copy</button>
+        <button id="trUse" type="button" class="grow">Use Transcript as Idea Context</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Manual paste</h3>
+      <label for="trManual">On YouTube: open the video → description → Show transcript, then copy and paste here.</label>
+      <textarea id="trManual" placeholder="Paste transcript text"></textarea>
+      <button class="primary" id="trManualBtn" type="button">Use pasted text</button>
+    </div>
+  </section>
+
+  <!-- INSPECT -->
+  <section class="tab" id="tab-inspect">
+    <div class="card">
+      <h2>Channel A-to-Z inspector</h2>
+      <label for="inChannel">Channel URL, @handle or Channel ID</label>
+      <input id="inChannel" autocomplete="off" autocapitalize="off" placeholder="@channelhandle">
+      <button class="primary" id="inBtn" type="button">Inspect channel</button>
+    </div>
+    <div id="inResult"></div>
+  </section>
+
+  <!-- LIVE -->
+  <section class="tab" id="tab-live">
+    <div class="card">
+      <h2>Live views &amp; subscribers</h2>
+      <label for="liveVideo">Video link (optional)</label>
+      <input id="liveVideo" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…">
+      <label for="liveChannel">Channel @handle, URL or ID (optional if a video is given)</label>
+      <input id="liveChannel" autocomplete="off" autocapitalize="off" placeholder="@channelhandle">
+      <label for="liveEvery">Check every</label>
+      <select id="liveEvery"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select>
+      <button class="primary" id="liveBtn" type="button">Start</button>
+    </div>
+    <div id="liveStatus"></div>
+    <div id="liveResult"></div>
+    <p class="muted">YouTube rounds public subscriber counts (3 significant figures) and updates view counts with a delay, so a delta of 0 is normal.</p>
+  </section>
+
+  <!-- CHANNELS -->
+  <section class="tab" id="tab-channels">
+    <div class="card">
+      <h2 id="chFormTitle">Add channel</h2>
+      <label for="chName">Name</label>
+      <input id="chName" maxlength="80" placeholder="Channel name">
+      <label for="chRef">URL, @handle or Channel ID</label>
+      <input id="chRef" maxlength="300" autocomplete="off" autocapitalize="off" placeholder="@channelhandle">
+      <label for="chLang">Default language</label>
+      <select id="chLang"><option>Hindi</option><option selected>Hinglish</option><option>English</option></select>
+      <label for="chStyle">Style notes (tone, audience, format)</label>
+      <textarea id="chStyle" maxlength="600" placeholder="e.g. calm devotional storytelling"></textarea>
+      <label for="chDisclaimer">Copyright disclaimer footer</label>
+      <textarea id="chDisclaimer" maxlength="1500"></textarea>
+      <button class="primary" id="chSave" type="button">Save channel</button>
+      <button class="small" id="chCancel" type="button" style="margin-top:8px" hidden>Cancel editing</button>
+    </div>
+    <div id="chStatus"></div>
+    <div id="chList"></div>
+  </section>
+</div>
+
+<nav><div>
+  <button type="button" data-tab="create" class="on"><i>✦</i>Create</button>
+  <button type="button" data-tab="transcript"><i>≡</i>Transcript</button>
+  <button type="button" data-tab="inspect"><i>⌕</i>Inspect</button>
+  <button type="button" data-tab="live"><i>◉</i>Live</button>
+  <button type="button" data-tab="channels"><i>▶</i>Channels</button>
+</div></nav>
+
+<div class="overlay" id="settings" hidden>
+  <div class="sheet">
+    <div class="between"><h2 style="margin:0">Settings</h2><button class="small" id="closeSettings" type="button">Close</button></div>
+    <label for="setUrl">Worker URL</label>
+    <input id="setUrl" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://yt-generate-worker.name.workers.dev">
+    <label for="setToken">Access token (only if APP_TOKEN is set on the Worker)</label>
+    <input id="setToken" type="password" autocomplete="off">
+    <button class="primary" id="setSave" type="button">Save &amp; test</button>
+    <button id="setReset" type="button" style="width:100%;margin-top:8px">Reset to Default</button>
+    <div id="setStatus" style="margin-top:10px"></div>
+    <p class="muted" id="setDefault"></p>
+    <p class="muted">API keys stay on the Worker. Never enter them here.</p>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* Central config. The APK workflow fills workerUrl from the YT_WORKER_URL repository variable.
+   Anyone can also override it in Settings. */
+const YT_GENERATE_CONFIG = {
+  workerUrl: ""
+};
+
+const KEYS = { url: "ytg_workerUrl", token: "ytg_token", channels: "ytg_channels", active: "ytg_active", seo: "ytg_lastSeo" };
+const DEFAULT_DISCLAIMER = "Copyright Disclaimer: This video is made for informational, educational and devotional purposes. Rights to any third-party music, images or clips belong to their respective owners. For any concern, please contact us before reporting.";
+
+const $ = (id) => document.getElementById(id);
+
+/* Safe DOM builder: all strings go in as text nodes, never as HTML. */
+function el(tag, props, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") node.className = v;
+    else if (k === "onclick") node.addEventListener("click", v);
+    else node.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return node;
+}
+
+const memory = {};
+const store = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? (key in memory ? memory[key] : fallback) : JSON.parse(v);
+    } catch { return key in memory ? memory[key] : fallback; }
+  },
+  set(key, value) {
+    memory[key] = value;
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast("Storage is full or blocked"); }
+  },
+  remove(key) {
+    delete memory[key];
+    try { localStorage.removeItem(key); } catch {}
+  }
+};
+
+let toastTimer;
+function toast(message) {
+  const t = $("toast");
+  t.textContent = message;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 1800);
+}
+
+async function copyText(text, button) {
+  let done = false;
+  try { await navigator.clipboard.writeText(text); done = true; } catch {}
+  if (!done) {
+    const area = el("textarea", { readonly: "", style: "position:fixed;opacity:0;top:0" });
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    try { done = document.execCommand("copy"); } catch {}
+    area.remove();
+  }
+  toast(done ? "Copied ✓" : "Copy failed - long-press the text");
+  if (done && button) {
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    button.textContent = "Copied ✓";
+    setTimeout(() => { button.textContent = button.dataset.label; }, 1400);
+  }
+}
+const copyButton = (getText, label) =>
+  el("button", { type: "button", class: "small", onclick: (e) => copyText(getText(), e.currentTarget) }, label || "Copy");
+
+const banner = (message, kind) => el("div", { class: "banner " + (kind || "") }, message);
+function show(container, ...nodes) { container.replaceChildren(...nodes.filter(Boolean)); }
+
+/* ---------- backend ---------- */
+function normalizeUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    const u = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw);
+    const local = u.hostname === "localhost" || u.hostname === "127.0.0.1";
+    if (u.protocol !== "https:" && !local) return "";
+    return (u.origin + u.pathname).replace(/\/+$/, "");
+  } catch { return ""; }
+}
+const workerUrl = () => normalizeUrl(store.get(KEYS.url, "")) || normalizeUrl(YT_GENERATE_CONFIG.workerUrl);
+
+async function api(path, body, timeoutMs) {
+  const base = workerUrl();
+  if (!base) throw Object.assign(new Error("Set your Worker URL in Settings first."), { code: "NO_URL" });
+  const headers = {};
+  const token = store.get(KEYS.token, "");
+  if (token) headers["X-App-Token"] = token;
+  if (body) headers["Content-Type"] = "application/json";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs || 30000);
+  try {
+    const res = await fetch(base + path, { method: body ? "POST" : "GET", headers, body: body ? JSON.stringify(body) : undefined, signal: controller.signal });
+    const payload = await res.json().catch(() => null);
+    if (!payload || !payload.ok) {
+      const info = (payload && payload.error) || {};
+      throw Object.assign(new Error(info.message || "Server error (HTTP " + res.status + "). Check the Worker URL."), { code: info.code || "HTTP_" + res.status, details: info.details });
+    }
+    return payload.data;
+  } catch (err) {
+    if (err.code) throw err;
+    throw Object.assign(new Error(controller.signal.aborted ? "Request timed out. Please retry." : "Cannot reach the Worker. Check your internet and Worker URL."), { code: "NETWORK" });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function busy(button, label, task) {
+  const old = button.textContent;
+  button.disabled = true;
+  button.textContent = label;
+  try { await task(); }
+  finally { button.disabled = false; button.textContent = old; }
+}
+
+/* ---------- formatting ---------- */
+const fmt = (n) => (n === null || n === undefined ? "Hidden" : Number(n).toLocaleString("en-IN"));
+const fmtDate = (s) => { const d = new Date(s); return isNaN(d) ? "-" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); };
+const scoreClass = (n) => (n >= 75 ? "good" : n >= 50 ? "mid" : "low");
+function safeImage(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && /(^|\.)(ytimg\.com|ggpht\.com|googleusercontent\.com)$/.test(u.hostname) ? u.href : "";
+  } catch { return ""; }
+}
+const stat = (value, label, cls) => el("div", { class: "stat" }, el("b", { class: cls || "" }, value), el("span", null, label));
+
+/* ---------- channels ---------- */
+function seedChannels() {
+  return [["Katha Prerna", "Hindi"], ["Krishna Prerna", "Hindi"], ["Katha Saathi", "Hindi"], ["JA Editz", "Hinglish"]]
+    .map(([name, language], i) => ({ id: "seed" + i, name, ref: "", language, style: "", disclaimer: DEFAULT_DISCLAIMER, metrics: null }));
+}
+function loadChannels() {
+  const saved = store.get(KEYS.channels, null);
+  if (!Array.isArray(saved)) return seedChannels();
+  return saved.filter((c) => c && typeof c.id === "string" && typeof c.name === "string");
+}
+let channels = loadChannels();
+let activeId = store.get(KEYS.active, "");
+let editingId = null;
+const activeChannel = () => channels.find((c) => c.id === activeId) || channels[0] || null;
+
+function saveChannels() {
+  store.set(KEYS.channels, channels);
+  store.set(KEYS.active, activeId);
+}
+
+function setActive(id) {
+  activeId = id;
+  saveChannels();
+  const c = activeChannel();
+  if (c) $("genLang").value = c.language;
+  renderChannels();
+}
+
+function metricsFrom(data) {
+  return {
+    title: data.channel.title,
+    channelId: data.channel.id,
+    subscribers: data.channel.subscribers,
+    views: data.channel.views,
+    videos: data.channel.videos,
+    keywords: data.channel.keywords.slice(0, 25),
+    topTitles: data.patterns.topTitles,
+    commonTags: data.patterns.commonTags,
+    syncedAt: data.checkedAt
+  };
+}
+
+async function syncChannel(channel) {
+  const data = await api("/api/channel", { channel: channel.ref, deep: true }, 45000);
+  channel.metrics = metricsFrom(data);
+  saveChannels();
+  return data;
+}
+
+function renderChannels() {
+  const current = activeChannel();
+  activeId = current ? current.id : "";
+  const select = $("genChannel");
+  select.replaceChildren(...(channels.length ? channels.map((c) => el("option", { value: c.id }, c.name)) : [el("option", { value: "" }, "No channel")]));
+  select.value = activeId;
+  $("activeLabel").textContent = current ? current.name : "Creator studio";
+
+  show($("chList"), ...channels.map((c) => {
+    const m = c.metrics;
+    return el("div", { class: "card" },
+      el("div", { class: "between" }, el("h2", { style: "margin:0" }, c.name), c.id === activeId ? el("span", { class: "chip good" }, "Active") : null),
+      el("div", { class: "muted" }, (c.ref || "No @handle yet - tap Edit to add it") + " · " + c.language),
+      m ? el("div", { class: "scores", style: "margin:10px 0 4px" }, stat(fmt(m.subscribers), "Subscribers"), stat(fmt(m.views), "Views"), stat(fmt(m.videos), "Videos")) : null,
+      m ? el("div", { class: "muted" }, "Synced " + new Date(m.syncedAt).toLocaleString("en-IN")) : null,
+      el("div", { class: "row", style: "margin-top:10px" },
+        el("button", { type: "button", class: "small", onclick: () => { setActive(c.id); toast(c.name + " selected"); } }, "Use"),
+        el("button", { type: "button", class: "small", onclick: async (e) => {
+          if (!c.ref) { toast("Add the @handle first"); startEdit(c); return; }
+          await busy(e.currentTarget, "Syncing…", async () => {
+            try {
+              const data = await syncChannel(c);
+              renderChannels();
+              show($("chStatus"), ...data.warnings.map((w) => banner(w)));
+              toast("Synced ✓");
+            } catch (err) { show($("chStatus"), banner(err.message, "err")); }
+          });
+        } }, "Sync"),
+        el("button", { type: "button", class: "small", onclick: () => startEdit(c) }, "Edit"),
+        el("button", { type: "button", class: "small danger", onclick: () => {
+          if (!confirm("Delete " + c.name + "?")) return;
+          channels = channels.filter((x) => x.id !== c.id);
+          if (editingId === c.id) resetForm();
+          saveChannels();
+          renderChannels();
+        } }, "Delete")
+      )
+    );
+  }));
+}
+
+function resetForm() {
+  editingId = null;
+  $("chFormTitle").textContent = "Add channel";
+  $("chName").value = "";
+  $("chRef").value = "";
+  $("chStyle").value = "";
+  $("chLang").value = "Hinglish";
+  $("chDisclaimer").value = DEFAULT_DISCLAIMER;
+  $("chCancel").hidden = true;
+}
+
+function startEdit(c) {
+  editingId = c.id;
+  $("chFormTitle").textContent = "Edit " + c.name;
+  $("chName").value = c.name;
+  $("chRef").value = c.ref || "";
+  $("chLang").value = c.language;
+  $("chStyle").value = c.style || "";
+  $("chDisclaimer").value = c.disclaimer || "";
+  $("chCancel").hidden = false;
+  openTab("channels");
+  window.scrollTo(0, 0);
+}
+
+$("chCancel").addEventListener("click", resetForm);
+$("chSave").addEventListener("click", () => {
+  const ref = $("chRef").value.trim();
+  const name = $("chName").value.trim() || ref;
+  if (!name) { toast("Enter a name or @handle"); return; }
+  const fields = { name: name.slice(0, 80), ref, language: $("chLang").value, style: $("chStyle").value.trim(), disclaimer: $("chDisclaimer").value.trim() };
+  const existing = channels.find((c) => c.id === editingId);
+  if (existing) {
+    if (existing.ref !== ref) existing.metrics = null;
+    Object.assign(existing, fields);
+    activeId = existing.id;
+  } else {
+    const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    channels.push({ id, ...fields, metrics: null });
+    activeId = id;
+  }
+  resetForm();
+  setActive(activeId);
+  show($("chStatus"));
+  toast("Channel saved ✓");
+});
+$("genChannel").addEventListener("change", (e) => setActive(e.target.value));
+
+/* ---------- generate ---------- */
+let context = "";
+function setContext(text) {
+  context = String(text || "").trim().slice(0, 14000);
+  $("contextBox").hidden = !context;
+  $("contextInfo").textContent = context ? "Transcript context attached (" + context.length.toLocaleString("en-IN") + " characters)" : "";
+}
+$("clearContext").addEventListener("click", () => setContext(""));
+
+function progress(labels) {
+  const items = labels.map((l) => el("li", null, el("span", { class: "dot" }), l));
+  show($("genSteps"), ...items);
+  $("genProgress").hidden = false;
+  return (index, state) => { items[index].className = state; };
+}
+
+$("genBtn").addEventListener("click", async () => {
+  const idea = $("genIdea").value.trim();
+  if (!idea && !context) { toast("Type a topic first"); $("genIdea").focus(); return; }
+  if (!workerUrl()) { openSettings(); return; }
+  const channel = activeChannel();
+  const videoUrl = $("genVideo").value.trim();
+  show($("genError"));
+  show($("genResult"));
+
+  await busy($("genBtn"), "Generating…", async () => {
+    const mark = progress(["Loading channel patterns", "Writing SEO with Gemini", "Scoring and formatting"]);
+    let stage = 0;
+    const notes = [];
+    try {
+      mark(0, "active");
+      const stale = channel && channel.metrics && Date.now() - Date.parse(channel.metrics.syncedAt) > 24 * 3600 * 1000;
+      if (channel && channel.ref && (!channel.metrics || stale)) {
+        try { await syncChannel(channel); renderChannels(); }
+        catch (err) { notes.push("Channel patterns not loaded: " + err.message); }
+      }
+      mark(0, "done");
+      stage = 1; mark(1, "active");
+      const m = (channel && channel.metrics) || {};
+      const data = await api("/api/generate", {
+        idea,
+        videoUrl,
+        context,
+        language: $("genLang").value,
+        disclaimer: channel ? channel.disclaimer : DEFAULT_DISCLAIMER,
+        channel: channel ? { name: channel.name, style: channel.style, keywords: m.keywords, topTitles: m.topTitles, commonTags: m.commonTags } : null
+      }, 90000);
+      mark(1, "done");
+      stage = 2; mark(2, "active");
+      data.warnings = notes.concat(data.warnings || []);
+      renderSeo(data);
+      store.set(KEYS.seo, data);
+      mark(2, "done");
+      setTimeout(() => { $("genProgress").hidden = true; }, 900);
+    } catch (err) {
+      mark(stage, "failed");
+      show($("genError"), banner(err.message, "err"));
+    }
+  });
+});
+
+function block(title, actions, ...body) {
+  return el("div", { class: "card" }, el("div", { class: "between" }, el("h3", null, title), actions), ...body);
+}
+
+function renderSeo(d) {
+  const titles = d.titles || [];
+  const tags = d.tags || [];
+  const keywords = d.keywords || [];
+  const hashtags = d.hashtags || [];
+  const scores = d.scores || { title: 0, description: 0, overall: 0 };
+
+  const disclaimer = el("textarea", { maxlength: "1500", "aria-label": "Copyright disclaimer" });
+  disclaimer.value = d.disclaimer || "";
+  const fullDescription = () => [d.description, hashtags.join(" "), disclaimer.value.trim()].filter(Boolean).join("\n\n");
+
+  show($("genResult"),
+    ...(d.warnings || []).map((w) => banner(w)),
+    el("div", { class: "scores" },
+      stat(scores.title, "Title score", scoreClass(scores.title)),
+      stat(scores.description, "Description", scoreClass(scores.description)),
+      stat(scores.overall, "Overall", scoreClass(scores.overall))),
+    block("Titles", copyButton(() => titles.map((t) => t.text).join("\n"), "Copy all"),
+      titles.map((t) => el("div", { class: "title-item" },
+        el("span", { class: "score " + scoreClass(t.score) }, t.score),
+        el("div", { class: "grow text", style: "flex:1;min-width:0" }, t.text),
+        copyButton(() => t.text)))),
+    block("Description · score " + scores.description, copyButton(fullDescription),
+      el("div", { class: "text" }, d.description),
+      el("p", { class: "muted", style: "margin-top:8px" }, "Copy includes hashtags and the disclaimer footer.")),
+    block("Tags", copyButton(() => tags.join(", ")), el("div", { class: "text" }, tags.join(", "))),
+    block("Keywords", copyButton(() => keywords.join(", ")), el("div", { class: "chips" }, keywords.map((k) => el("span", { class: "chip" }, k)))),
+    block("Hashtags", copyButton(() => hashtags.join(" ")), el("div", { class: "text" }, hashtags.join(" "))),
+    block("Pinned comment", copyButton(() => d.pinnedComment || ""), el("div", { class: "text" }, d.pinnedComment || "")),
+    block("Copyright disclaimer",
+      el("div", { class: "row" },
+        el("button", { type: "button", class: "small", onclick: () => {
+          const c = activeChannel();
+          if (!c) { toast("Add a channel first"); return; }
+          c.disclaimer = disclaimer.value.trim();
+          saveChannels();
+          toast("Saved to " + c.name);
+        } }, "Save to channel"),
+        copyButton(() => disclaimer.value)),
+      disclaimer),
+    el("p", { class: "muted" }, "Scores are an SEO checklist, not a prediction of views.")
+  );
+}
+
+/* ---------- transcript ---------- */
+let segments = [];
+const clock = (s) => {
+  const t = Math.floor(s), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60);
+  return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(t % 60).padStart(2, "0");
+};
+const transcriptText = () => segments.map((s) => ($("trStamps").checked && s.start !== null ? "[" + clock(s.start) + "] " : "") + s.text).join("\n");
+const plainTranscript = () => segments.map((s) => s.text).join(" ");
+
+function renderTranscript(meta) {
+  $("trCard").hidden = !segments.length;
+  if (meta !== undefined) $("trMeta").textContent = meta;
+  $("trText").textContent = transcriptText();
+}
+
+$("trBtn").addEventListener("click", async () => {
+  const video = $("trVideo").value.trim();
+  if (!video) { toast("Paste a video link"); return; }
+  if (!workerUrl()) { openSettings(); return; }
+  segments = [];
+  renderTranscript("");
+  show($("trStatus"), banner("Fetching captions… AI transcription can take up to 2 minutes.", "info"));
+  await busy($("trBtn"), "Extracting…", async () => {
+    try {
+      const data = await api("/api/transcript", { video, lang: $("trLang").value, allowAi: $("trAi").checked }, 180000);
+      segments = data.segments;
+      const label = data.source === "gemini-ai" ? "AI transcribed" : (data.auto ? "Auto captions" : "Captions") + " · " + data.language;
+      renderTranscript(label);
+      show($("trStatus"), ...data.warnings.map((w) => banner(w)));
+    } catch (err) {
+      const details = err.details && err.details.length ? el("div", { class: "muted", style: "margin-top:6px" }, err.details.join(" | ")) : null;
+      show($("trStatus"), el("div", { class: "banner err" }, err.message, details));
+    }
+  });
+});
+$("trStamps").addEventListener("change", () => renderTranscript());
+$("trCopy").addEventListener("click", (e) => copyText(transcriptText(), e.currentTarget));
+$("trUse").addEventListener("click", () => {
+  setContext(plainTranscript());
+  openTab("create");
+  toast("Transcript attached");
+});
+$("trManualBtn").addEventListener("click", () => {
+  const raw = $("trManual").value.trim();
+  if (!raw) { toast("Paste some text first"); return; }
+  let pending = null;
+  segments = [];
+  for (const line of raw.split(/\n+/).map((l) => l.trim()).filter(Boolean)) {
+    const m = /^\[?(?:(\d{1,2}):)?(\d{1,3}):(\d{2})\]?\s*(.*)$/.exec(line);
+    if (m) {
+      const start = (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3];
+      if (m[4]) { segments.push({ start, text: m[4] }); pending = null; }
+      else pending = start;
+    } else { segments.push({ start: pending, text: line }); pending = null; }
+  }
+  renderTranscript("Pasted manually");
+  show($("trStatus"));
+  $("trCard").scrollIntoView({ behavior: "smooth" });
+});
+
+/* ---------- inspector ---------- */
+function videoRow(v) {
+  const image = safeImage(v.thumbnail);
+  return el("a", { class: "video", href: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id), target: "_blank", rel: "noopener noreferrer" },
+    image ? el("img", { src: image, alt: "", loading: "lazy" }) : null,
+    el("div", null, v.title, el("div", { class: "muted" }, fmt(v.views) + " views · " + fmtDate(v.publishedAt))));
+}
+
+$("inBtn").addEventListener("click", async () => {
+  const input = $("inChannel").value.trim();
+  if (!input) { toast("Enter a channel"); return; }
+  if (!workerUrl()) { openSettings(); return; }
+  show($("inResult"), banner("Inspecting channel…", "info"));
+  await busy($("inBtn"), "Inspecting…", async () => {
+    try {
+      const d = await api("/api/channel", { channel: input, deep: true }, 45000);
+      const c = d.channel;
+      const image = safeImage(c.thumbnail);
+      const info = [["Handle", c.handle || "-"], ["Channel ID", c.id], ["Country", c.country || "Not set"], ["Created", fmtDate(c.createdAt)]];
+      show($("inResult"),
+        ...d.warnings.map((w) => banner(w)),
+        el("div", { class: "card" },
+          el("div", { class: "row" },
+            image ? el("img", { src: image, alt: "", style: "width:56px;height:56px;border-radius:50%" }) : null,
+            el("h2", { class: "grow", style: "margin:0;overflow-wrap:anywhere" }, c.title)),
+          el("div", { class: "scores", style: "margin:12px 0" }, stat(fmt(c.subscribers), "Subscribers"), stat(fmt(c.videos), "Videos"), stat(fmt(c.views), "Total views")),
+          info.map(([k, v]) => el("div", { class: "between", style: "margin:4px 0" }, el("span", { class: "muted" }, k), el("span", { class: "text" }, v))),
+          el("button", { type: "button", class: "primary", onclick: () => {
+            let saved = channels.find((x) => x.metrics && x.metrics.channelId === c.id) || channels.find((x) => x.name.toLowerCase() === c.title.toLowerCase());
+            if (!saved) {
+              saved = { id: "c" + Date.now().toString(36), name: c.title.slice(0, 80), language: "Hinglish", style: "", disclaimer: DEFAULT_DISCLAIMER };
+              channels.push(saved);
+            }
+            saved.ref = c.id;
+            saved.metrics = metricsFrom(d);
+            setActive(saved.id);
+            toast("Saved to channels ✓");
+          } }, "Save to my channels")),
+        block("Description", copyButton(() => c.description), el("div", { class: "text" }, c.description || "No description")),
+        block("Channel keywords", copyButton(() => c.keywords.join(", ")),
+          el("div", { class: "chips" }, c.keywords.length ? c.keywords.map((k) => el("span", { class: "chip" }, k)) : el("span", { class: "muted" }, "None set"))),
+        block("Top videos (" + d.topScope + ")", null, d.top.map(videoRow)),
+        block("Latest videos", null, d.latest.map(videoRow))
+      );
+    } catch (err) { show($("inResult"), banner(err.message, "err")); }
+  });
+});
+
+/* ---------- live checker ---------- */
+const live = { running: false, run: 0, timer: null, errors: 0, previous: null, first: null, params: null };
+
+function delta(now, before) {
+  if (now === null || before === null || before === undefined) return "";
+  const d = now - before;
+  return (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d).toLocaleString("en-IN");
+}
+function liveStat(label, key, group, data) {
+  const now = data[group][key];
+  const prev = live.previous && live.previous[group] ? live.previous[group][key] : null;
+  const first = live.first && live.first[group] ? live.first[group][key] : null;
+  const change = prev === null ? null : now - prev;
+  return el("div", { class: "stat" },
+    el("b", null, fmt(now)),
+    el("span", null, label),
+    el("div", { class: "muted " + (change > 0 ? "good" : change < 0 ? "low" : "") }, delta(now, prev) || "first check"),
+    el("div", { class: "muted" }, first === null ? "" : "since start " + delta(now, first)));
+}
+
+function renderLive(d) {
+  show($("liveResult"),
+    d.video ? block("Video", null, el("div", { class: "text", style: "margin-bottom:8px" }, d.video.title),
+      el("div", { class: "grid2" }, liveStat("Views", "views", "video", d), liveStat("Likes", "likes", "video", d))) : null,
+    block("Channel", null, el("div", { class: "text", style: "margin-bottom:8px" }, d.channel.title),
+      el("div", { class: "grid2" }, liveStat("Subscribers", "subscribers", "channel", d), liveStat("Total views", "views", "channel", d))),
+    el("p", { class: "muted", style: "margin-bottom:8px" }, "Last checked " + new Date(d.checkedAt).toLocaleTimeString("en-IN")));
+}
+
+function stopLive(message, kind) {
+  live.running = false;
+  live.run++;
+  clearTimeout(live.timer);
+  $("liveBtn").textContent = "Start";
+  show($("liveStatus"), message ? banner(message, kind) : null);
+}
+
+async function pollLive(run) {
+  if (!live.running || run !== live.run) return;
+  if (document.hidden) return;
+  try {
+    const data = await api("/api/stats", live.params, 20000);
+    if (run !== live.run) return;
+    live.errors = 0;
+    renderLive(data);
+    live.previous = data;
+    if (!live.first) live.first = data;
+    show($("liveStatus"), banner("Live · checking every " + $("liveEvery").value + "s", "info"));
+  } catch (err) {
+    if (run !== live.run) return;
+    live.errors++;
+    const fatal = /QUOTA|BAD_|NOT_FOUND|TOKEN|NO_|HTTP_429/.test(err.code || "");
+    if (fatal || live.errors >= 3) { stopLive("Paused: " + err.message, "err"); return; }
+    show($("liveStatus"), banner(err.message + " Retrying (" + live.errors + "/3)."));
+  }
+  clearTimeout(live.timer);
+  live.timer = setTimeout(() => pollLive(run), Number($("liveEvery").value) * 1000 * (live.errors + 1));
+}
+
+$("liveBtn").addEventListener("click", () => {
+  if (live.running) { stopLive("Stopped."); return; }
+  const video = $("liveVideo").value.trim();
+  const channel = $("liveChannel").value.trim();
+  if (!video && !channel) { toast("Enter a video or channel"); return; }
+  if (!workerUrl()) { openSettings(); return; }
+  Object.assign(live, { running: true, errors: 0, previous: null, first: null, params: { video, channel } });
+  live.run++;
+  $("liveBtn").textContent = "Stop";
+  show($("liveResult"));
+  show($("liveStatus"), banner("Checking…", "info"));
+  pollLive(live.run);
+});
+document.addEventListener("visibilitychange", () => {
+  if (!live.running) return;
+  clearTimeout(live.timer);
+  if (!document.hidden) { live.run++; pollLive(live.run); }
+});
+
+/* ---------- settings + navigation ---------- */
+function refreshSetup() { $("setupBanner").hidden = Boolean(workerUrl()); }
+
+function openSettings() {
+  $("setUrl").value = workerUrl();
+  $("setToken").value = store.get(KEYS.token, "");
+  const fallback = normalizeUrl(YT_GENERATE_CONFIG.workerUrl);
+  $("setDefault").textContent = fallback ? "Default: " + fallback : "No default URL is built into this copy.";
+  show($("setStatus"));
+  $("settings").hidden = false;
+}
+
+async function testBackend() {
+  show($("setStatus"), banner("Testing…", "info"));
+  try {
+    const h = await api("/health", null, 12000);
+    const problems = [];
+    if (!h.youtubeKey) problems.push("YOUTUBE_API_KEY is missing");
+    if (!h.geminiKey) problems.push("GEMINI_API_KEY is missing");
+    if (h.tokenRequired && !h.tokenOk) problems.push("access token is wrong or missing");
+    show($("setStatus"), problems.length ? banner("Connected, but " + problems.join(", ") + ".") : banner("Connected ✓ Worker v" + h.version, "info"));
+  } catch (err) { show($("setStatus"), banner(err.message, "err")); }
+}
+
+$("openSettings").addEventListener("click", openSettings);
+$("closeSettings").addEventListener("click", () => { $("settings").hidden = true; });
+$("settings").addEventListener("click", (e) => { if (e.target === $("settings")) $("settings").hidden = true; });
+$("setSave").addEventListener("click", async () => {
+  const raw = $("setUrl").value.trim();
+  const url = normalizeUrl(raw);
+  if (raw && !url) { show($("setStatus"), banner("Use a valid https:// Worker URL.", "err")); return; }
+  if (url && url !== normalizeUrl(YT_GENERATE_CONFIG.workerUrl)) store.set(KEYS.url, url);
+  else store.remove(KEYS.url);
+  const token = $("setToken").value.trim();
+  if (token) store.set(KEYS.token, token); else store.remove(KEYS.token);
+  $("setUrl").value = workerUrl();
+  refreshSetup();
+  await testBackend();
+});
+$("setReset").addEventListener("click", () => {
+  store.remove(KEYS.url);
+  $("setUrl").value = workerUrl();
+  refreshSetup();
+  show($("setStatus"), banner(workerUrl() ? "Reset to the default Worker URL." : "Override removed. No default URL is built in.", "info"));
+});
+
+function openTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + name));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
+
+/* ---------- start ---------- */
+resetForm();
+renderChannels();
+if (activeChannel()) $("genLang").value = activeChannel().language;
+refreshSetup();
+const lastSeo = store.get(KEYS.seo, null);
+if (lastSeo && Array.isArray(lastSeo.titles)) renderSeo(lastSeo);
+</script>
+</body>
+</html>
