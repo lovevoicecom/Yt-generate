@@ -1,0 +1,19 @@
+name = "yt-generate-worker"
+main = "yt-generate-worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# "*" allows any origin. To lock down, list origins separated by commas.
+# The Android app's origin is https://localhost
+ALLOWED_ORIGINS = "*"
+# Optional preferred model. Empty uses the built-in chain in the Worker.
+GEMINI_MODEL = ""
+
+[observability]
+enabled = true
+
+# Secrets are NOT stored in this file. Set them with:
+#   npx wrangler@4 secret put YOUTUBE_API_KEY
+#   npx wrangler@4 secret put GEMINI_API_KEY
+#   npx wrangler@4 secret put APP_TOKEN        (optional but recommended)
