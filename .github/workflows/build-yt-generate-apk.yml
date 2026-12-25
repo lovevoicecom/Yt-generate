@@ -1,0 +1,145 @@
+name: Build Yt Generate APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "yt-generate.html"
+      - "www/**"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - ".github/workflows/build-yt-generate-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yt-generate-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Sync web entry
+        run: |
+          mkdir -p www
+          cp yt-generate.html www/index.html
+
+      - name: Inject default Worker URL
+        env:
+          YT_WORKER_URL: ${{ vars.YT_WORKER_URL }}
+        run: |
+          if [ -z "$YT_WORKER_URL" ]; then
+            echo "::warning::Repository variable YT_WORKER_URL is not set. Enter the URL inside the app under Settings."
+            exit 0
+          fi
+          node <<'EOF'
+          const fs = require("fs");
+          const url = process.env.YT_WORKER_URL.trim().replace(/\/+$/, "");
+          if (!/^https:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[A-Za-z0-9._~\/-]*)?$/.test(url)) {
+            console.error("YT_WORKER_URL must be a plain https URL");
+            process.exit(1);
+          }
+          const file = "www/index.html";
+          const html = fs.readFileSync(file, "utf8");
+          const next = html.replace(/(const YT_GENERATE_CONFIG = \{\s*workerUrl: )"[^"]*"/, (m, start) => start + JSON.stringify(url));
+          if (next === html && !html.includes(JSON.stringify(url))) {
+            console.error("YT_GENERATE_CONFIG block not found");
+            process.exit(1);
+          }
+          fs.writeFileSync(file, next);
+          console.log("Default Worker URL set");
+          EOF
+
+      - name: Create lockfile if the repository has none
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --no-audit --no-fund
+          fi
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Add and sync Android project
+        run: |
+          rm -rf android
+          npx cap add android
+          npx cap copy android
+          npx cap sync android
+
+      - name: Apply app icon
+        run: |
+          RES=android/app/src/main/res
+          mkdir -p $RES/drawable $RES/mipmap-anydpi-v26
+          cat > $RES/drawable/ytg_bg.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#101018" />
+          </shape>
+          EOF
+          cat > $RES/drawable/ytg_fg.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#FF2E4D" android:pathData="M42,36L76,54L42,72Z" />
+              <path android:fillColor="#8B5CF6" android:pathData="M42,54L76,54L42,72Z" />
+              <path android:fillColor="#F5C451" android:pathData="M74,26L77,34L85,37L77,40L74,48L71,40L63,37L71,34Z" />
+          </vector>
+          EOF
+          for name in ic_launcher ic_launcher_round; do
+          cat > $RES/mipmap-anydpi-v26/$name.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ytg_bg" />
+              <foreground android:drawable="@drawable/ytg_fg" />
+          </adaptive-icon>
+          EOF
+          done
+
+      # A stable debug key lets a new APK install over the old one and keep saved channels.
+      - name: Cache debug keystore
+        uses: actions/cache@v5
+        with:
+          path: ~/.android/debug.keystore
+          key: yt-generate-debug-keystore-v1
+
+      - name: Restore debug keystore from secret (optional)
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+          fi
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: yt-generate-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
